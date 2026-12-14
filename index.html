@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataset fit check</title>
+<meta name="description" content="Describe your AI use case and get a matching dataset schema, 100 synthetic sample rows and a quality report. Demo for a fictional data company.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M4 26 16 4l12 22z%27 fill=%27%2310223a%27/%3E%3Cpath d=%27M16 4l12 22H16z%27 fill=%27%23ff7a1a%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#4fb3e8,#123a5c);--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--soft:light-dark(#5a6b80,#9fb3c8);--line:light-dark(#dbe6ef,#1f3550);--panel:light-dark(#ffffff,#10213a);--org:#ff7a1a;--zone:light-dark(#eef7fd,#0f2036)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+h3{font-size:20px}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:light-dark(#10223a,#e8f1fa)}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:clamp(20px,3vw,40px)}
+.brand{font:700 20px Outfit,sans-serif;display:flex;align-items:center;gap:10px}
+.brand svg{width:28px;height:28px}
+.tag{font-size:13px;background:light-dark(#ffffffaa,#0b172699);padding:4px 10px;border-radius:99px}
+.lede{font-size:18px;max-width:60ch;margin:12px 0 0}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,32px);margin-top:28px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);color:var(--ink);border-radius:14px;padding:clamp(16px,2.4vw,28px);box-shadow:0 10px 30px #10223a22}
+label{font-weight:600;display:block;margin-bottom:6px}
+textarea,input,select{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:140px;resize:vertical}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.chips button{min-height:44px;background:var(--zone);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer}
+.go{min-height:48px;width:100%;background:var(--org);color:#10223a;border:0;border-radius:10px;font:700 17px Outfit,sans-serif;cursor:pointer}
+.go:hover{filter:brightness(1.05)}.go:disabled{opacity:.7;cursor:wait}#result{transition:opacity .2s}
+.small{font-size:13px;color:var(--soft)}
+.match{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{width:96px;height:96px;flex:none}
+.ring text{font:700 24px Outfit,sans-serif;fill:var(--ink)}
+.kw{display:inline-block;background:var(--zone);border-radius:6px;padding:1px 8px;margin:2px;font-size:14px}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.meta div{background:var(--zone);border-radius:10px;padding:10px 12px}
+.meta b{display:block;font:700 20px Outfit,sans-serif}
+.meta span{font-size:13px;color:var(--soft)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--soft)}
+td.null{color:var(--org)}
+.schema td:last-child{white-space:normal}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.bars{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 64px;gap:12px;align-items:center}
+@media(max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 56px}.bar .track{grid-column:1/-1;order:3}}
+.track{height:14px;background:var(--zone);border-radius:99px;overflow:hidden}
+.fill{height:100%;background:var(--sky);border-radius:99px}
+.fill.hot{background:var(--org)}
+.bar b{text-align:right;font-family:Outfit,sans-serif}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.zone{background:var(--zone)}
+form.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+@media(max-width:700px){form.lead{grid-template-columns:minmax(0,1fr)}}
+.ok{margin-top:12px;font-weight:600}
+footer{border-top:1px solid var(--line)}
+@media(max-width:600px){.meta{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .5s}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <nav>
+   <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26 16 4l12 22z" fill="#10223a"/><path d="M16 4l12 22H16z" fill="#ff7a1a"/></svg>Northfield Data</div>
+   <span class="tag">Fictional company · demo only</span>
+  </nav>
+  <h1>Dataset fit check</h1>
+  <p class="lede">Describe what your model needs. In seconds you get the closest matching dataset, its schema, 100 sample rows and a quality report.</p>
+  <div class="hero">
+   <div class="card">
+    <label for="uc">Your AI use case</label>
+    <textarea id="uc"></textarea>
+    <div class="chips" id="presets"></div>
+    <button class="go" id="run">Run fit check</button>
+    <p class="small">Runs in your browser. Nothing you type is sent anywhere.</p>
+   </div>
+   <div class="card" id="result" aria-live="polite"></div>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Sample rows</h2>
+  <p class="small">Showing 10 of 100 synthetic rows. Empty cells are real-world gaps we report, not hide.</p>
+  <div class="row"><button class="btn" id="dl">Download 100 rows (CSV)</button><button class="btn" id="cp">Copy CSV</button><span id="cpmsg" class="small" style="align-self:center"></span></div>
+  <div class="scroll"><table id="rows"></table></div>
+ </div>
+</section>
+
+<section class="band zone">
+ <div class="wrap two">
+  <div>
+   <h2>Quality report</h2>
+   <p class="small">Calculated from the 100 sample rows you just generated.</p>
+   <div class="bars" id="quality"></div>
+  </div>
+  <div>
+   <h2>Other datasets ranked</h2>
+   <p class="small">How each dataset in the catalogue fits your use case.</p>
+   <div class="bars" id="ranked"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Schema</h2>
+   <div class="scroll"><table class="schema" id="schema"></table></div>
+  </div>
+  <div>
+   <h2>Get the full 10,000-row sample</h2>
+   <p>We'll send a larger sample and a data provenance note within one working day.</p>
+   <form class="lead" id="lead">
+    <div><label for="em">Work email</label><input id="em" type="email" required placeholder="you@company.example"></div>
+    <div><label for="sz">Team size</label><select id="sz"><option>1–10</option><option>11–50</option><option>51–200</option><option>200+</option></select></div>
+    <button class="go" style="width:auto;padding:0 22px">Request</button>
+   </form>
+   <p class="ok" id="okmsg" hidden></p>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap small">Northfield Data is a fictional company made for a hiring exercise. All data on this page is synthetic and generated in your browser.</div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// seeded random so the same use case gives the same sample
+let rnd;
+const seed=s=>{let h=1779033703^s.length;for(const c of s){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}let a=h>>>0;rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const int=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const hex=n=>Array.from({length:n},()=>'0123456789abcdef'[int(0,15)]).join('');
+const day=()=>{const d=new Date(2026,11,1);d.setDate(d.getDate()-int(0,720));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const money=(a,b)=>(a+rnd()*(b-a)).toFixed(2);
+const zones=['North','South','East','West','Central'];
+
+const D=[
+ {name:'Retail transactions',size:'48M rows',refresh:'Weekly',years:'2019–2026',
+  kw:['retail','ecommerce','e-commerce','shop','store','demand','forecast','sales','basket','recommend','product','price','pricing','inventory','customer','purchase'],
+  f:[['txn_id','string','Hashed transaction ID',()=>'tx_'+hex(10)],
+     ['date','date','Purchase date',day],
+     ['region','category','Store region',()=>pick(zones)],
+     ['category','category','Product category',()=>pick(['Grocery','Electronics','Home','Apparel','Health','Toys'])],
+     ['basket_size','int','Items in basket',()=>int(1,24)],
+     ['total_value','decimal','Basket value (USD)',()=>money(3,420)],
+     ['payment','category','Payment method',()=>pick(['card','cash','wallet'])],
+     ['customer_segment','category','Anonymised segment',()=>pick(['new','returning','loyal'])],
+     ['promo_applied','bool','Discount used',()=>rnd()<.28]]},
+ {name:'Support conversations',size:'6.2M conversations',refresh:'Monthly',years:'2021–2026',
+  kw:['support','chat','chatbot','bot','llm','language','nlp','intent','ticket','sentiment','conversation','text','agent','assistant','service','classification','classify'],
+  f:[['convo_id','string','Hashed conversation ID',()=>'cv_'+hex(10)],
+     ['date','date','Start date',day],
+     ['channel','category','Contact channel',()=>pick(['chat','email','phone'])],
+     ['intent','label','Labelled customer intent',()=>pick(['billing','refund','delivery','account','technical'])],
+     ['first_message','text','First message, PII removed',()=>pick(['My order has not arrived yet','I was charged twice this month','Cannot log in to my account','How do I return this item?','The app crashes when I pay','Please update my address'])],
+     ['turns','int','Messages in thread',()=>int(2,18)],
+     ['sentiment','decimal','Score from -1 to 1',()=>(rnd()*2-1).toFixed(2)],
+     ['resolved','bool','Solved in this contact',()=>rnd()<.74],
+     ['handle_minutes','int','Agent handling time',()=>int(1,45)]]},
+ {name:'B2B company profiles',size:'2.1M companies',refresh:'Monthly',years:'2020–2026',
+  kw:['b2b','lead','leads','scoring','firmographic','company','companies','crm','prospect','account','churn','market','segment','growth','enrichment','sales'],
+  f:[['company_id','string','Hashed company ID',()=>'co_'+hex(10)],
+     ['industry','category','Industry group',()=>pick(['Software','Manufacturing','Healthcare','Retail','Logistics','Finance'])],
+     ['employees','category','Headcount band',()=>pick(['1–10','11–50','51–200','201–1000','1000+'])],
+     ['region','category','Region',()=>pick(zones)],
+     ['founded','int','Year founded',()=>int(1975,2024)],
+     ['tech_tools','int','Software tools detected',()=>int(2,60)],
+     ['hiring_signal','label','Open roles trend',()=>pick(['low','medium','high'])],
+     ['growth_12m','decimal','Headcount growth %',()=>(rnd()*60-10).toFixed(1)],
+     ['last_updated','date','Record refresh date',day]]},
+ {name:'Invoices and payments',size:'19M invoices',refresh:'Monthly',years:'2020–2026',
+  kw:['invoice','fraud','finance','financial','payment','payments','accounting','ocr','document','risk','credit','bank','late','anomaly','transaction','audit'],
+  f:[['invoice_id','string','Hashed invoice ID',()=>'in_'+hex(10)],
+     ['vendor_id','string','Hashed vendor ID',()=>'vd_'+hex(8)],
+     ['issue_date','date','Issue date',day],
+     ['due_days','int','Payment terms (days)',()=>pick([15,30,45,60])],
+     ['amount','decimal','Invoice total',()=>money(40,25000)],
+     ['currency','category','Currency',()=>pick(['USD','EUR','GBP','INR'])],
+     ['line_items','int','Lines on invoice',()=>int(1,40)],
+     ['paid_late','bool','Paid after due date',()=>rnd()<.22],
+     ['fraud_label','label','Confirmed fraud (1) or not (0)',()=>rnd()<.04?1:0]]},
+ {name:'Shipments and deliveries',size:'31M shipments',refresh:'Weekly',years:'2019–2026',
+  kw:['logistics','delivery','deliveries','shipping','shipment','route','routing','eta','supply','chain','warehouse','freight','fleet','transport','delay','time'],
+  f:[['shipment_id','string','Hashed shipment ID',()=>'sh_'+hex(10)],
+     ['ship_date','date','Dispatch date',day],
+     ['origin','category','Origin zone',()=>pick(zones)],
+     ['destination','category','Destination zone',()=>pick(zones)],
+     ['mode','category','Transport mode',()=>pick(['road','rail','air','sea'])],
+     ['distance_km','int','Route distance',()=>int(12,4800)],
+     ['weight_kg','decimal','Parcel weight',()=>money(.2,900)],
+     ['promised_days','int','Promised delivery days',()=>int(1,10)],
+     ['delayed','label','Arrived late',()=>rnd()<.18]]}
+];
+
+const presets={
+ 'Support chatbot':'We are fine-tuning an LLM support chatbot that needs to detect customer intent and sentiment from chat messages.',
+ 'Demand forecasting':'Forecast weekly product demand and pricing for an e-commerce store across regions.',
+ 'Invoice fraud':'Train a model to flag fraud and late payment risk on supplier invoices.',
+ 'Delivery ETA':'Predict delivery delay and ETA for shipments across our logistics network.',
+ 'B2B lead scoring':'Score B2B leads in our CRM by company growth and hiring signals.'
+};
+$('presets').innerHTML=Object.keys(presets).map(k=>`<button type="button" data-p="${esc(k)}">${esc(k)}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('button');if(b){$('uc').value=presets[b.dataset.p];run()}};
+
+const score=text=>{
+ const words=text.toLowerCase().match(/[a-z0-9-]+/g)||[];
+ return D.map(d=>{const hits=[...new Set(d.kw.filter(k=>words.some(w=>w===k||(k.length>4&&w.startsWith(k)))))];
+  return{d,hits,pct:hits.length?Math.min(96,50+hits.length*8):int(18,34)}}).sort((a,b)=>b.pct-a.pct);
+};
+
+let csv='',rows=[],cur;
+const ring=p=>{const r=40,c=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 96 96" role="img" aria-label="Fit score ${p}%"><circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--zone)" stroke-width="10"/><circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--org)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 48 48)"/><text x="48" y="56" text-anchor="middle">${p}%</text></svg>`};
+const bar=(label,val,text,hot)=>`<div class="bar"><span>${esc(label)}</span><div class="track"><div class="fill${hot?' hot':''}" style="width:${val}%"></div></div><b>${esc(text)}</b></div>`;
+
+function run(){
+ const text=$('uc').value.trim()||'general AI training data';
+ seed(text);
+ const ranked=score(text);
+ cur=ranked[0];
+ const d=cur.d,strong=cur.hits.length>0;
+ seed(text+d.name);
+ rows=Array.from({length:100},()=>d.f.map(([n,,,g],i)=>i>0&&rnd()<.015?'':g()));
+ csv=[d.f.map(f=>f[0]).join(',')].concat(rows.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(','))).join('\n');
+
+ $('result').innerHTML=`<div class="match">${ring(cur.pct)}<div><p class="small" style="margin:0">${strong?'Best match':'No strong match. Closest dataset'}</p><h3>${esc(d.name)}</h3>
+  <p style="margin:6px 0 0">${strong?'Matched on: '+cur.hits.map(h=>`<span class="kw">${esc(h)}</span>`).join(''):'Try adding the task, data type or industry.'}</p></div></div>
+  <div class="meta"><div><b>${esc(d.size)}</b><span>Full dataset</span></div><div><b>${esc(d.refresh)}</b><span>Refresh</span></div><div><b>${esc(d.years)}</b><span>Coverage</span></div></div>
+  <p class="small" style="margin:0">Next step: review the 100 sample rows below, then request the full sample.</p>`;
+
+ $('rows').innerHTML=`<thead><tr>${d.f.map(f=>`<th>${esc(f[0])}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,10).map(r=>`<tr>${r.map(v=>v===''?'<td class="null">null</td>':`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ $('schema').innerHTML=`<thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead><tbody>${d.f.map(f=>`<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td>${esc(f[2])}</td></tr>`).join('')}</tbody>`;
+
+ const cells=rows.length*d.f.length,empty=rows.flat().filter(v=>v==='').length;
+ const comp=(100*(cells-empty)/cells);
+ const ids=new Set(rows.map(r=>r[0])).size;
+ const flat=rows.flat().map(String);
+ const pii=flat.filter(v=>/@|\+\d|\b\d{3}[\s.-]\d{3}[\s.-]\d{4}\b/.test(v)).length;
+ const li=d.f.findIndex(f=>f[1]==='label');
+ let bal='n/a';
+ if(li>-1){const vals=rows.map(r=>String(r[li])).filter(Boolean);const m={};vals.forEach(v=>m[v]=(m[v]||0)+1);bal=Math.round(100*Math.min(...Object.values(m))/Math.max(...Object.values(m)))}
+ $('quality').innerHTML=
+  bar('Completeness',comp,comp.toFixed(1)+'%')+
+  bar('Unique IDs',ids,ids+'%')+
+  bar('Schema match',100,'100%')+
+  bar('Label balance',bal==='n/a'?0:bal,bal==='n/a'?'n/a':bal+'%',bal!=='n/a'&&bal<20)+
+  bar('Personal data found',pii,pii+' cells',pii>0)+
+  `<p class="small" style="margin:0">Label balance is the smallest class divided by the largest. Low values are flagged in orange so you can plan for rare events.</p>`;
+ $('ranked').innerHTML=ranked.map((r,i)=>bar(r.d.name,r.pct,r.pct+'%',i===0)).join('');
+}
+
+$('run').onclick=()=>{const b=$('run');b.disabled=true;b.textContent='Checking…';$('result').style.opacity=.35;setTimeout(()=>{run();b.disabled=false;b.textContent='Run fit check';$('result').style.opacity=1;if(innerWidth<860)$('result').scrollIntoView({behavior:'smooth',block:'start'})},450)};
+$('uc').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))run()});
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=cur.d.name.toLowerCase().replace(/\W+/g,'-')+'-sample.csv';document.body.appendChild(a);a.click();a.remove()};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(csv);$('cpmsg').textContent='Copied.'}catch{$('cpmsg').textContent='Copy blocked by the browser.'}};
+$('lead').onsubmit=e=>{e.preventDefault();const m=$('okmsg');m.hidden=false;m.textContent='Thanks. In the live version this request goes to the CRM, is scored, and starts a follow-up. This demo sent nothing.'};
+
+$('uc').value=presets['Support chatbot'];
+run();
+}
+</script>
+</body>
+</html>
